@@ -1,4 +1,5 @@
 using API.Middleware;
+using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Services;
@@ -23,14 +24,26 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(config =>
     return ConnectionMultiplexer.Connect(configuration);
 });
 builder.Services.AddSingleton<ICartService, CartService>();
+builder.Services.AddAuthorization();
+builder.Services.AddIdentityApiEndpoints<AppUser>().AddEntityFrameworkStores<StoreContext>();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
+{
+    config.Title = "Skinet API";
+    config.Version = "v1";
+    config.PostProcess = document => { document.Info.Description = "Skinet E-Commerce API"; };
+});
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(options =>
-    options.AllowAnyHeader().AllowAnyMethod().WithOrigins("http://localhost:4200", "https://localhost:4200"));
+    options.AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+        .WithOrigins("http://localhost:4200", "https://localhost:4200"));
 app.MapControllers();
+app.MapGroup("api").MapIdentityApi<AppUser>();
 
 try
 {
@@ -44,6 +57,13 @@ catch (Exception ex)
 {
     Console.WriteLine(ex);
     throw;
+}
+
+// Use OpenAPI/Swagger
+if (app.Environment.IsDevelopment())
+{
+    app.UseOpenApi(); // Serves the OpenAPI/Swagger specification
+    app.UseSwaggerUi(); // Serves the Swagger UI
 }
 
 app.Run();
