@@ -34,6 +34,7 @@ builder.Services.AddOpenApiDocument(config =>
     config.Version = "v1";
     config.PostProcess = document => { document.Info.Description = "Skinet E-Commerce API"; };
 });
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 var app = builder.Build();
 
