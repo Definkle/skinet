@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-public class PaymentsController(IPaymentService paymentService, IGenericRepository<DeliveryMethod> dmRepo)
+public class PaymentsController(IPaymentService paymentService, IUnitOfWork unitOfWork)
     : BaseApiController
 {
     [Authorize]
@@ -20,6 +20,6 @@ public class PaymentsController(IPaymentService paymentService, IGenericReposito
     [HttpGet("delivery-methods")]
     public async Task<ActionResult<IReadOnlyList<DeliveryMethod>>> getDeliveryMethods()
     {
-        return Ok(await dmRepo.GetAllAsync());
+        return Ok(await unitOfWork.Repository<DeliveryMethod>().GetAllAsync());
     }
 }
